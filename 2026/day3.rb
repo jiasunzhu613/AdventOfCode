@@ -58,6 +58,11 @@ def part2()
 
     # NOTE: big optimization with hashmap to group points together instead of blindly checking all pairs of vectors
     # (which would be impossible, since there are ~10^3 points, creating ~10^6 vectors and hence ~10^12 vector pairs, if you brute forced the pairs)
+    # This leans off the property that for squares, 3 things are true:
+    # 1. the inner product of their diagonals is 0
+    # 2. the length of their diagonals are the same
+    # 3. if we have two pairs of points that form a square, they will have the same midpoint
+    # So we can use property 2 and 3 as filters to group pairs of points (as well as their vectors) together
     midpoint_map = Hash.new { |h, k| h[k] = [] } # default hashmap constructor
     points_len = points.length - 1
     for i in 0..points_len do 
@@ -67,7 +72,7 @@ def part2()
             vector = p1 - p2
             midpoint = Vector.midpoint(p1, p2)
             
-            midpoint_map[midpoint] << [vector, vector.length] # << operator to append to array
+            midpoint_map[[midpoint, vector.length]] << vector # << operator to append to array
         end
     end
 
@@ -78,9 +83,7 @@ def part2()
         mapped_points_length = mapped_points.length - 1
         for i in 0..mapped_points_length do
             for j in i+1..mapped_points_length do 
-                next if mapped_points[i][1] != mapped_points[j][1]
-
-                counter += mapped_points[i][0] * mapped_points[j][0] == 0 ? 1 : 0
+                counter += mapped_points[i] * mapped_points[j] == 0 ? 1 : 0
             end
         end
     end
