@@ -12,7 +12,7 @@ We do this by checking possible characters at each position if the sequence was 
 =end
 
 lines_pt1 = File.readlines("inputs/day4.txt", chomp: true)
-lines_pt2 = [File.read("inputs/day4.txt", chomp: true).gsub(/\s/, "")]
+lines_pt2 = [lines_pt1.join]
 
 
 def find_min_size(line, n)
