@@ -65,6 +65,11 @@ def solve(operation_limit, digit_limit)
     seen = Set.new()
     q = [[0, 0]] # [val, operations_used]
     
+    # Implementation note:
+    # Not sure why my DFS fails, probably something to do with possible ways to generate a number
+    # e.g. if a number like 99 was generated with 3 operations in the first branch the traversal goes down, 
+    # 99 will never be reached using 2 operations in future branches
+    # There's probably ways to get around this by storing tuples in the seen array
     while not q.empty?
         curr, operations = q.shift
         # puts "#{curr}, #{operations}"
