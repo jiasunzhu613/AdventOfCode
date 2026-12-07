@@ -88,7 +88,6 @@ def construct_grid(corners, size, center)
     r = 0
     c = 0
     node = corners[0]
-    l = size 
     while node != center
         unmapped_neighbours = get_unmapped_neighbours(node)
 
