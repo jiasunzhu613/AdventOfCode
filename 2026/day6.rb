@@ -1,7 +1,7 @@
 lines = File.readlines("inputs/day6.txt", chomp: true)
 
 # Construct the graph
-$adj_list = Hash.new { |h, k| h[k] = [] }
+$adj_list = Hash.new { |h, k| h[k] = Set.new() }
 lines.map do |line| 
     from, many_to = line.split("-")
     tos = many_to.split(",")
@@ -70,14 +70,6 @@ def distance_to_corners(corners)
     return distance
 end
 
-def get_unmapped_neighbours(point)
-    return $adj_list[point].map do |neighbour|
-        next if $grid_mapping.include?(neighbour)
-
-        neighbour
-    end.compact
-end
-
 # NOTE: we force the first corner to be bottom left corner, and then others are determined dynamically
 # NOTE: corners are always provided in the order: bottom left, bottom right, top left, top right
 def construct_grid(corners, size, center)
@@ -88,47 +80,56 @@ def construct_grid(corners, size, center)
     r = 0
     c = 0
     node = corners[0]
-    while node != center
-        unmapped_neighbours = get_unmapped_neighbours(node)
 
-        neighbour_count = unmapped_neighbours.map do |neighbour|
-            [neighbour, get_unmapped_neighbours(neighbour).length]
-        end.sort_by { |ele| ele[1]}
-        # pp node
-        if neighbour_count.length == 3
-            pp neighbour_count
-            pp neighbour_count.length
-            pp node
-            pp [r, c]
-        end
-        # pp neighbour_count
-        # pp $grid_mapping.keys.length
-        # pp [r, c]
+    square_sizes = [0] + (1..size).step(2).to_a
+    pp square_sizes
+    layer = size.div(2) + 1
+    elements_left_in_layer = (square_sizes[layer]**2 - square_sizes[layer-1]**2).to_i
+    layer_elements = Array.new(size.div(2) + 3) { Set.new() }
+    while layer > 0 
+        neighbours = $adj_list[node].filter { |ele| not $grid_mapping.include?(ele) }
+        neighbour_count = neighbours.map do |neighbour|
+                [neighbour, $adj_list[neighbour].filter { |ele| not layer_elements[layer+1].include?(ele) }.length]
+            end.sort_by { |ele| ele[1]}
+
+        layer_elements[layer] << node # add current node to current ring
         
+        elements_left_in_layer -= 1
+
+        $grid_mapping[node] = [r, c]
+
+        if node == center
+            break
+        end
 
         next_node = neighbour_count[0]
-        # if next_node == nil
-        #     break
-        # end
-        # pp next_node
         if next_node[0] == center and neighbour_count.length > 1
             next_node = neighbour_count[1]
         end
 
-        $grid_mapping[node] = [r, c]
-
+        if elements_left_in_layer == 0
+            d_ind += 1
+            d_ind %= 4
+        end
+        
         r += dr[d_ind]
         c += dc[d_ind]
 
-        if next_node[1] <= 2
+        if next_node[1] == 2 
             d_ind += 1
             d_ind %= 4
+        end
+
+        if elements_left_in_layer == 0
+            layer -= 1
+            elements_left_in_layer = (square_sizes[layer]**2 - square_sizes[layer-1]**2).to_i
         end
 
         node = next_node[0]
     end
     
     $grid_mapping[node] = [r, c]
+
     grid = Array.new(size) { Array.new(size, "null") }
     $grid_mapping.each_key do |k|
         r, c = $grid_mapping[k]
@@ -149,36 +150,18 @@ def part2(corners, size, center)
     sorted_corners = corners_with_dist.map { |c, dist| c }
 
     grid = construct_grid(corners, size, center)
-    # p $grid_mapping.keys.length
-    # p $adj_list.keys.length
+
     grid.each do |row|
         puts row.join(" ")
     end
-    pp $grid_mapping
-    pp $grid_mapping.include?(center)
-    return 1
+    pp $grid_mapping["1"]
+    pp $grid_mapping["2"]
+    pp $grid_mapping["3"]
+    pp $grid_mapping["2026"]
+
 end
 
 corners, size, center = part1()
-# p center
+puts center
 
-=begin
-[["758", 3], ["1654", 3], ["445", 4]]
-3
-"15"
-[10, 34]
-[["1654", 2], ["746", 4], ["246", 4]]
-3
-"1542"
-[14, 34]
-[["746", 3], ["1232", 4], ["884", 4]]
-3
-"1274"
-[15, 31]
-=end
-
-pp $adj_list["15"]
-pp $adj_list["1542"]
-pp $adj_list["1274"]
-
-puts part2(corners, size, center)
+part2(corners, size.to_i, center)
