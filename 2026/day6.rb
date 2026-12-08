@@ -158,10 +158,17 @@ def part2(corners, size, center)
     pp $grid_mapping["2"]
     pp $grid_mapping["3"]
     pp $grid_mapping["2026"]
-
 end
 
 corners, size, center = part1()
 puts center
 
 part2(corners, size.to_i, center)
+
+=begin
+ICL, just used math afterwards to solve for transformation
+
+we can use Affine transformation and solve the system of equations for the transformation matrix
+
+Av + t => form of affine transformation
+=end
