@@ -1,3 +1,5 @@
+require_relative "utils/vector.rb"
+
 # Idea: walking the traversal tree
 # - Starting at SHOVEL, we can find its location by walking down its nodes
 # - all nodes with actual coordinates are like leaves in the tree
@@ -5,28 +7,6 @@ $landmark_mapping = Hash.new { |h, k| h[k] = []}
 $reverse_landmark_mapping = Hash.new { |h, k| h[k] = []}
 $reverse_landmark_adj_list = Hash.new { |h, k| h[k] = []}
 $global_memo_table = {}
-
-Vector = Data.define(:x, :y) do
-  def -(other)
-    self.class.new(x - other.x, y - other.y)
-  end
-  
-  def +(other)
-    self.class.new(x + other.x, y + other.y)
-  end
-
-  def *(other)
-    x * other.x + y * other.y
-  end
-
-  def self.midpoint(this, that)
-    new((this.x + that.x) / 2, (this.y + that.y) / 2)
-  end
-
-  def to_s
-    "(#{x},#{y})"
-  end
-end
 
 # Abstract class
 class Op

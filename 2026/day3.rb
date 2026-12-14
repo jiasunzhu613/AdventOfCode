@@ -1,3 +1,5 @@
+require_relative "utils/vector.rb"
+
 $lines = File.readlines("inputs/day3.txt", chomp: true)
 
 $R = $lines.length
@@ -15,32 +17,6 @@ def part1()
         end
     end
     counter
-end
-
-# Note: points are vectors as well!!
-Vector = Data.define(:x, :y) do
-  # Define the subtraction operator (-)
-  def -(other)
-    self.class.new(x - other.x, y - other.y)
-  end
-  
-  def +(other)
-    self.class.new(x + other.x, y + other.y)
-  end
-
-  def *(other)
-    x * other.x + y * other.y
-  end
-
-  # Note: we intentionally avoid performing /2 on top of midpoint as well as sqrt on top of length since we will be comparing them
-  # By equality, we are able to multiply both sides by 2 or square both sides to cancel out the operation
-  def self.midpoint(this, that)
-    new(this.x + that.x, this.y + that.y)
-  end
-
-  def length() 
-    x**2 + y**2
-  end
 end
 
 # Main idea: the dot product of the diagonals of a square is 0
@@ -70,7 +46,7 @@ def part2()
             p1 = points[i]
             p2 = points[j]
             vector = p1 - p2
-            midpoint = Vector.midpoint(p1, p2)
+            midpoint = Vector.midpoint_no_div(p1, p2)
             
             midpoint_map[[midpoint, vector.length]] << vector # << operator to append to array
         end
