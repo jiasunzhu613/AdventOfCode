@@ -2,6 +2,8 @@ Vector = Data.define(:x, :y) do
   include Comparable
 
   def <=>(other)
+    return nil unless other.is_a?(Vector)
+    
     [x, y] <=> [other.x, other.y]
   end
 
