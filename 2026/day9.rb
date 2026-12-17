@@ -114,10 +114,20 @@ end
 
 def discover_all(grid)
     while discover_possible_partials(grid) != 0
+        puts "next"
         # grid.each do |line|
         #     puts line
         # end
     end
+end
+
+def find_all_uncertain_sections(grid)
+end
+
+def guess_section(grid, section)
+end
+
+def guess(grid, sections)
 end
 
 def calculate_print_time(grid)
@@ -140,4 +150,3 @@ grid.each do |line|
 end
 
 puts calculate_print_time(grid)
-
