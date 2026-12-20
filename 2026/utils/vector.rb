@@ -27,6 +27,10 @@ Vector = Data.define(:x, :y) do
     new(this.x + that.x, this.y + that.y)
   end
 
+  def self.manhatten_distance(this, that)
+    (this.x - that.x).abs + (this.y - that.y).abs
+  end
+
   def length() 
     x**2 + y**2
   end

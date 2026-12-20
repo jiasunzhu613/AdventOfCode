@@ -1,6 +1,5 @@
-# TODO: should probably have some optional param for user to indicate which type of heap they want
 class Heap
-    attr_reader :data, :key, :comparator
+    attr_reader :data
     # Let's do lazy way of instantiating heap for now! which is nlogn complexity by calling insert and iterating over each value
     # Allow key to define a custom user inputted function for determine which element determines the order of the value, e.g. user can give lambda with array accessor
 
@@ -14,37 +13,41 @@ class Heap
         @key = key_wrapper(key) # get key for comparator to use
 
         @data = []
-        # TODO: repeatedly call push back elements and call bubble up
         arr.each do |val|
-            data << val 
+            @data << val 
             bubble_up()
         end
     end
 
     def empty?() 
-        data.empty?
+        @data.empty?
     end
 
     # Returns top value
     def top()
-        data[0]
+        @data[0]
     end
 
     # Pop out top value
     def pop()
-        return nil if data.empty?
+        return nil if @data.empty?
 
-        return data.pop if data.length == 1
+        return @data.pop if @data.length == 1
 
-        length = data.length
+        length = @data.length
 
         # swap 0 index with last element
-        data[0], data[length - 1] = data[length - 1], data[0]
-        top = data.pop
+        @data[0], @data[length - 1] = @data[length - 1], @data[0]
+        top = @data.pop
 
         bubble_down()
 
         top
+    end
+
+    def push(element)
+        @data << element
+        bubble_up()
     end
 
     # Note: min and max, defined as static class functions
@@ -63,31 +66,31 @@ class Heap
     # Called after we moved last val to top, so we need to bubble it down to right position
     # We always swap with the more extreme of the two children based on comparator
     def bubble_down()
-        length = data.length
+        length = @data.length
 
         curr_ind = 0
-        curr_comp_val = key.call(data[curr_ind])
+        curr_comp_val = @key.call(@data[curr_ind])
 
         left_ind = child(curr_ind)
-        left_comp_val = key.call(data[left_ind])
+        left_comp_val = @key.call(@data[left_ind])
 
         right_ind = left_ind + 1
-        right_comp_val = key.call(data[right_ind])
+        right_comp_val = @key.call(@data[right_ind])
 
         # we only need to swap if there is an element that returns true on (curr compared to new)
         while curr_ind < length
-            curr_left_comp = left_comp_val != nil ? comparator.call(curr_comp_val, left_comp_val) : nil
-            curr_right_comp = right_comp_val != nil ? comparator.call(curr_comp_val, right_comp_val) : nil
+            curr_left_comp = left_comp_val != nil ? @comparator.call(curr_comp_val, left_comp_val) : nil
+            curr_right_comp = right_comp_val != nil ? @comparator.call(curr_comp_val, right_comp_val) : nil
 
             break if curr_left_comp == nil and curr_right_comp == nil
 
             if curr_left_comp == nil and not curr_left_comp
-                data[curr_ind], data[right_ind] = data[right_ind], data[curr_ind]
+                @data[curr_ind], @data[right_ind] = @data[right_ind], @data[curr_ind]
                 break
             end
 
             if curr_right_comp == nil and not curr_right_comp
-                data[curr_ind], data[left_ind] = data[left_ind], data[curr_ind]
+                @data[curr_ind], @data[left_ind] = @data[left_ind], @data[curr_ind]
                 break
             end
 
@@ -103,48 +106,48 @@ class Heap
             #                                                                     if false then swap right up
 
             if curr_left_comp and not curr_right_comp
-                data[curr_ind], data[right_ind] = data[right_ind], data[curr_ind]
+                @data[curr_ind], @data[right_ind] = @data[right_ind], @data[curr_ind]
                 curr_ind = right_ind
             elsif not curr_left_comp and curr_right_comp
-                data[curr_ind], data[left_ind] = data[left_ind], data[curr_ind]
+                @data[curr_ind], @data[left_ind] = @data[left_ind], @data[curr_ind]
                 curr_ind = left_ind
             else
-                left_right_comp = comparator.call(left_comp_val, right_comp_val)
+                left_right_comp = @comparator.call(left_comp_val, right_comp_val)
 
                 if left_right_comp
-                    data[curr_ind], data[left_ind] = data[left_ind], data[curr_ind]
+                    @data[curr_ind], @data[left_ind] = @data[left_ind], @data[curr_ind]
                     curr_ind = left_ind
                 else
-                    data[curr_ind], data[right_ind] = data[right_ind], data[curr_ind]
+                    @data[curr_ind], @data[right_ind] = @data[right_ind], @data[curr_ind]
                     curr_ind = right_ind
                 end
             end
 
             left_ind = child(curr_ind)
-            left_comp_val = key.call(data[left_ind])
+            left_comp_val = @key.call(@data[left_ind])
 
             right_ind = left_ind + 1
-            right_comp_val = key.call(data[right_ind])
+            right_comp_val = @key.call(@data[right_ind])
         end
     end
 
     # NOTE: this is used for adding new elements to the heap
     # Bubble up last index to its appropriate position
     def bubble_up()
-        curr_ind = data.length - 1
-        curr_comp_val = key.call(data[curr_ind])
+        curr_ind = @data.length - 1
+        curr_comp_val = @key.call(@data[curr_ind])
 
         parent_ind = parent(curr_ind)
-        parent_comp_val = key.call(data[parent_ind])
+        parent_comp_val = @key.call(@data[parent_ind])
 
-        while curr_ind > 0 and comparator.call(curr_comp_val, parent_comp_val)
+        while curr_ind > 0 and @comparator.call(curr_comp_val, parent_comp_val)
             # comparator only returns true when we need to swap curr and parent values, so we swap
-            data[curr_ind], data[parent_ind] = data[parent_ind], data[curr_ind]
+            @data[curr_ind], @data[parent_ind] = @data[parent_ind], @data[curr_ind]
 
             curr_ind = parent_ind 
 
             parent_ind = parent(curr_ind)
-            parent_comp_val = key.call(data[parent_ind])
+            parent_comp_val = @key.call(@data[parent_ind])
         end
     end
 
