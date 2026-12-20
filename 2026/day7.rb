@@ -178,17 +178,17 @@ lines.each do |line|
                 leaf_nodes << key
             elsif ind == 1
                 # need to build two distanceOfFrom instances
-                left_key = match[2]
-                left_args = [match[3], match[1]]
-                left_val = DistanceOfFrom.new(left_key, *left_args)
-                $reverse_landmark_mapping[left_key] << left_val
-                $reverse_landmark_adj_list[key] << left_key
+                # left_key = match[2]
+                # left_args = [match[3], match[1]]
+                # left_val = DistanceOfFrom.new(left_key, *left_args)
+                # $reverse_landmark_mapping[left_key] << left_val
+                # $reverse_landmark_adj_list[key] << left_key
 
-                right_key = match[3]
-                right_args = [match[2], match[1]]
-                right_val = DistanceOfFrom.new(right_key, *right_args)
-                $reverse_landmark_mapping[right_key] << right_val
-                $reverse_landmark_adj_list[key] << right_key
+                # right_key = match[3]
+                # right_args = [match[2], match[1]]
+                # right_val = DistanceOfFrom.new(right_key, *right_args)
+                # $reverse_landmark_mapping[right_key] << right_val
+                # $reverse_landmark_adj_list[key] << right_key
             elsif ind == 2
                 # A is x,y from B
                 # If we have B, we can resolve A from B
@@ -207,39 +207,47 @@ lines.each do |line|
 end
 
 # pp $reverse_landmark_mapping
-def reverse_construct(leaf_nodes)
+def reverse_construct(leaf_nodes, filter_class)
     # maybe do reverse construct breath wise???
     q = leaf_nodes.dup
     seen = Set.new()
+    new_leaves = leaf_nodes
 
     while not q.empty?
         curr = q.shift
         
-        if seen.include?(curr)
-            continue
-        end
+        ops_to_process = $reverse_landmark_mapping[curr].each.filter {|ele| ele.is_a?(filter_class) or ele.is_a?(At)}
+        next if ops_to_process.empty?
+
+        next if seen.include?(curr)
 
         seen.add(curr)
 
-        results = $reverse_landmark_mapping[curr].each.map do |op|
+        results = ops_to_process.map do |op|
             op.construct()
         end
 
         p [curr, results]
+        pp ops_to_process
         raise "construction failed, when it shouldnt have" if results.all?(&:nil?)
 
         point = extract(results)
         value = At.new(curr, point.x, point.y)
         $landmark_mapping[curr] << value
+        new_leaves << curr
 
         $reverse_landmark_adj_list[curr].each do |neighbour|
             q << neighbour
         end
     end
+
+    new_leaves
 end
 
 
-reverse_construct(leaf_nodes)
+new_leaves = reverse_construct(leaf_nodes, From)
+# new_leaves_2 = reverse_construct(new_leaves, DistanceOfFrom)
+
 
 part1 = "SHOVEL"
 puts extract(resolve_all($landmark_mapping[part1]))
