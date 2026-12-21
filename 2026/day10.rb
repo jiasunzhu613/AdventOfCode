@@ -36,7 +36,7 @@ def find_first_allowed_shelter(start, region, allowed_shelters)
 
             next if region[rr][cc] == "#" or rr < 0 or cc < 0 or rr >= max_row or cc >= max_col
 
-            queue << [Vector.new(rr, cc), moves + 1]
+            queue << [Utils::Vector.new(rr, cc), moves + 1]
         end
     end
 
@@ -51,7 +51,7 @@ def find_all_in_region(symbol, region)
         row.each_char.each_with_index do |char, c|
             next if char != symbol
 
-            loc << Vector.new(r, c)
+            loc << Utils::Vector.new(r, c)
         end
     end 
 
@@ -93,7 +93,7 @@ end
 
 def calculate_distance(all_robots, all_shelters)
     all_robots.each_with_index.map do |robot, ind|
-        Vector.manhatten_distance(robot, all_shelters[ind])
+        Utils::Vector.manhatten_distance(robot, all_shelters[ind])
     end.max
 end
 
@@ -119,7 +119,7 @@ def find_broadcasted_min_moves(region, region_robo_shelter_map)
     # We still track the best # of moves to get to each location
     # But we order the priority queue by a sum of the current distance traveled (defined g_score(n) for node n) and estimated cost to target (defined h(n) for node n)
     start_dist = calculate_distance(all_robots, all_shelters)
-    queue = Heap.new([[start_dist, all_robots, 0]], key: ->(x) { x[0] + x[2] }, type: Heap.min) # our key acts as calculating h(n) + g_score(n)
+    queue = Utils::Heap.new([[start_dist, all_robots, 0]], key: ->(x) { x[0] + x[2] }, type: Utils::Heap.min) # our key acts as calculating h(n) + g_score(n)
     g_score = Hash.new { |h, k| h[k] = Float::INFINITY }
 
     while not queue.empty?
@@ -134,7 +134,7 @@ def find_broadcasted_min_moves(region, region_robo_shelter_map)
                 cc = c + dc[i]
 
 
-                calculate_valid_coordinates(Vector.new(rr, cc), robot, max_row, max_col, region)
+                calculate_valid_coordinates(Utils::Vector.new(rr, cc), robot, max_row, max_col, region)
             end
             
             new_dist = calculate_distance(new_robots, all_shelters)

@@ -27,7 +27,7 @@ def part2()
     $R.times do |r|
         $C.times do |c|
             if $lines[r][c] == "#"
-                points << Vector.new(r, c)
+                points << Utils::Vector.new(r, c)
             end
         end
     end
@@ -46,7 +46,7 @@ def part2()
             p1 = points[i]
             p2 = points[j]
             vector = p1 - p2
-            midpoint = Vector.midpoint_no_div(p1, p2)
+            midpoint = Utils::Vector.midpoint_no_div(p1, p2)
             
             midpoint_map[[midpoint, vector.length]] << vector # << operator to append to array
         end

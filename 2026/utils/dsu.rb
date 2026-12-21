@@ -1,65 +1,67 @@
-class DisjointSet
-    attr_reader :sets
-    
-    def initialize(values = [])
-        @sets = values.length
-        @data = {}
-        @sizes = {} # size of sets for node n
+module Utils
+    class DisjointSet
+        attr_reader :sets
 
-        values.each do |val|
-            @data[val] = val
-            @sizes[val] = 1
-        end
-    end
+        def initialize(values = [])
+            @sets = values.length
+            @data = {}
+            @sizes = {} # size of sets for node n
 
-    def unify(a, b)
-        return if same_set?(a, b)
-
-        a = find(a)
-        b = find(b)
-        
-        if size(a) >= size(b)
-            @data[b] = a
-            @sizes[a] += @sizes[b]
-            @sizes[b] = 0
-        else
-            @data[a] = b
-            @sizes[b] += @sizes[a]
-            @sizes[a] = 0
+            values.each do |val|
+                @data[val] = val
+                @sizes[val] = 1
+            end
         end
 
-        @sets -= 1
-    end
+        def unify(a, b)
+            return if same_set?(a, b)
 
-    def find(a)
-        root = a
-        while @data[root] != root
-            root = @data[root]
+            a = find(a)
+            b = find(b)
+
+            if size(a) >= size(b)
+                @data[b] = a
+                @sizes[a] += @sizes[b]
+                @sizes[b] = 0
+            else
+                @data[a] = b
+                @sizes[b] += @sizes[a]
+                @sizes[a] = 0
+            end
+
+            @sets -= 1
         end
 
-        # path compression 
-        # follow each node on the path to the root and point it directly to the root
-        while a != root
-            next_node = @data[a]
-            @data[a] = root # point node a to root directly
-            a = next_node
+        def find(a)
+            root = a
+            while @data[root] != root
+                root = @data[root]
+            end
+
+            # path compression
+            # follow each node on the path to the root and point it directly to the root
+            while a != root
+                next_node = @data[a]
+                @data[a] = root # point node a to root directly
+                a = next_node
+            end
+
+            root
         end
 
-        root
-    end
+        def same_set?(a, b)
+            find(a) == find(b)
+        end
 
-    def same_set?(a, b)
-        find(a) == find(b)
-    end
+        def size(a)
+            @sizes[find(a)]
+        end
 
-    def size(a)
-        @sizes[find(a)]
-    end
-
-    def add(a)
-        @sets += 1
-        @data[a] = a
-        @sizes[a] = 1
+        def add(a)
+            @sets += 1
+            @data[a] = a
+            @sizes[a] = 1
+        end
     end
 end
 
@@ -68,7 +70,7 @@ if __FILE__ == $0
 
     class DisjointSetTest < Minitest::Test
         def test_find
-            dsu = DisjointSet.new([1, 2, 3, 4, 5])
+            dsu = Utils::DisjointSet.new([1, 2, 3, 4, 5])
 
             dsu.unify(1, 2)
             dsu.unify(4, 5)

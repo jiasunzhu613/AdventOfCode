@@ -36,15 +36,15 @@ $grid_dcs = [
 
 $dir_vec_char_map = {}
 (1..$grid_drs.length - 1).each.map do |i|
-    vecs = (0..1).each.map { |j| Vector.new($grid_drs[i][j], $grid_dcs[i][j])}.sort 
+    vecs = (0..1).each.map { |j| Utils::Vector.new($grid_drs[i][j], $grid_dcs[i][j])}.sort
     $dir_vec_char_map[vecs] = i
 end
 
-$dsu = DisjointSet.new()
+$dsu = Utils::DisjointSet.new()
 
 for i in 0..grid.length-1
     for j in 0..grid[0].length-1
-        $dsu.add(Vector.new(i, j))
+        $dsu.add(Utils::Vector.new(i, j))
     end
 end
 
@@ -68,8 +68,8 @@ def discover_possible_partials(grid)
 
                         next if rr < 0 or rr >= n or cc < 0 or cc >= m
 
-                        in_edges[Vector.new(rr, cc)] << Vector.new(-dr[i], -dc[i])
-                        in_edges_chars[Vector.new(rr, cc)] << char 
+                        in_edges[Utils::Vector.new(rr, cc)] << Utils::Vector.new(-dr[i], -dc[i])
+                        in_edges_chars[Utils::Vector.new(rr, cc)] << char
                     end
                     break # break out early 
                 end
@@ -100,7 +100,7 @@ def discover_possible_partials(grid)
             rr = r + ddr
             cc = c + ddc
 
-            $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+            $dsu.unify(Utils::Vector.new(r, c), Utils::Vector.new(rr, cc))
         end
 
         discovered += 1
@@ -124,7 +124,7 @@ def discover_possible_partials(grid)
             rr = r + ddr
             cc = c + ddc
 
-            $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+            $dsu.unify(Utils::Vector.new(r, c), Utils::Vector.new(rr, cc))
         end
 
         discovered += 1
@@ -168,14 +168,14 @@ def uncover_uncertain_sections(grid)
                 points_to_char = false
                 if grid[rr][cc] != "." and grid[rr][cc] != "#"
                     gc_ind = $grid_chars.index(grid[rr][cc])
-                    vecs = (0..1).each.map { |j| Vector.new($grid_drs[gc_ind][j], $grid_dcs[gc_ind][j])}.sort 
-                    points_to_char = vecs.include?(Vector.new(dr[i] * -1, dc[i] * -1))
+                    vecs = (0..1).each.map { |j| Utils::Vector.new($grid_drs[gc_ind][j], $grid_dcs[gc_ind][j])}.sort
+                    points_to_char = vecs.include?(Utils::Vector.new(dr[i] * -1, dc[i] * -1))
                 end
                 
-                if $dsu.same_set?(Vector.new(r, c), Vector.new(rr, cc)) and points_to_char
-                    possible_vectors << Vector.new(dr[i], dc[i])
-                elsif not $dsu.same_set?(Vector.new(r, c), Vector.new(rr, cc)) and grid[rr][cc] == "." # make sure it is different set but also still a partially broken node
-                    possible_vectors << Vector.new(dr[i], dc[i])
+                if $dsu.same_set?(Utils::Vector.new(r, c), Utils::Vector.new(rr, cc)) and points_to_char
+                    possible_vectors << Utils::Vector.new(dr[i], dc[i])
+                elsif not $dsu.same_set?(Utils::Vector.new(r, c), Utils::Vector.new(rr, cc)) and grid[rr][cc] == "." # make sure it is different set but also still a partially broken node
+                    possible_vectors << Utils::Vector.new(dr[i], dc[i])
                 end
             end
 
@@ -186,7 +186,7 @@ def uncover_uncertain_sections(grid)
                 rr = r + ddr
                 cc = c + ddc
 
-                $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+                $dsu.unify(Utils::Vector.new(r, c), Utils::Vector.new(rr, cc))
             end
             grid[r][c] = $grid_chars[$dir_vec_char_map[sorted_key]]
             uncovered += 1
