@@ -232,5 +232,9 @@ grid.each do |line|
     puts line
 end
 
+# Main idea of part 2:
+# Due to the condition of part 2 requiring one complete circuit
+# We cannot connect two partially broken nodes in the same disjoint set
+# This is because connecting nodes in the same disjoint set will lead to a cycle, which will cause the circuit to be composed of at least 2 loops
 puts calculate_print_time(grid)
 
