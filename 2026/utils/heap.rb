@@ -188,24 +188,24 @@ if __FILE__ == $0
             max_heap = Heap.new(values, type: Heap.max)
 
             expected_min = [1, 2, 5, 4, 3, 7, 6, 9, 8]
-            assert_equal(min_heap.data, expected_min)
+            assert_equal(expected_min, min_heap.data)
 
             expected_max = [9, 8, 6, 7, 1, 4, 5, 2, 3]
-            assert_equal(max_heap.data, expected_max)
+            assert_equal(expected_max, max_heap.data)
         end
 
         def test_min_top
             values = [3, 4, 5, 2, 1, 7, 6, 9, 8]
 
             min_heap = Heap.new(values, type: Heap.min)
-            assert_equal(min_heap.top, 1)
+            assert_equal(1, min_heap.top)
         end
 
         def test_max_top
             values = [3, 4, 5, 2, 1, 7, 6, 9, 8]
 
             max_heap = Heap.new(values, type: Heap.max)
-            assert_equal(max_heap.top, 9)
+            assert_equal(9, max_heap.top)
         end
 
         def test_min_pop_then_top
@@ -216,7 +216,7 @@ if __FILE__ == $0
             first = min_heap.pop
             assert_equal(first, 1)
 
-            assert_equal(min_heap.top, 2)
+            assert_equal(2, min_heap.top)
         end
 
         def test_max_pop_then_top
@@ -227,7 +227,7 @@ if __FILE__ == $0
             first = max_heap.pop
             assert_equal(first, 9)
 
-            assert_equal(max_heap.top, 8)
+            assert_equal(8, max_heap.top)
         end
 
         def test_min_pop_all
@@ -267,9 +267,9 @@ if __FILE__ == $0
             max_heap = Heap.new(arr, key: custom_key, type: Heap.max)
 
             first = max_heap.pop
-            assert_equal(first, [9, "aoc26"])
+            assert_equal([9, "aoc26"], first)
 
-            assert_equal(max_heap.top, [8, "aoc26"])
+            assert_equal([8, "aoc26"], max_heap.top)
         end
     end
 end

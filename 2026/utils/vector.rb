@@ -16,7 +16,10 @@ Vector = Data.define(:x, :y) do
   end
 
   def *(other)
-    x * other.x + y * other.y
+    return x * other.x + y * other.y if other.is_a?(Vector)
+    return Vector.new(x * other, y * other) if other.is_a?(Integer)
+
+    nil
   end
 
   def self.midpoint(this, that)

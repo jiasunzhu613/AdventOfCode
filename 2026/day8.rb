@@ -18,7 +18,6 @@ def part1(seed, start, length)
     end
 
     # puts string
-    p string
     string[start..start + length - 1]
 end
 

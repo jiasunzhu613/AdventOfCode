@@ -1,4 +1,5 @@
 require_relative "utils/vector.rb"
+require_relative "utils/dsu.rb"
 
 grid = File.readlines("inputs/day9.txt", chomp: true)
 
@@ -37,6 +38,14 @@ $dir_vec_char_map = {}
 (1..$grid_drs.length - 1).each.map do |i|
     vecs = (0..1).each.map { |j| Vector.new($grid_drs[i][j], $grid_dcs[i][j])}.sort 
     $dir_vec_char_map[vecs] = i
+end
+
+$dsu = DisjointSet.new()
+
+for i in 0..grid.length-1
+    for j in 0..grid[0].length-1
+        $dsu.add(Vector.new(i, j))
+    end
 end
 
 def discover_possible_partials(grid)
@@ -87,6 +96,13 @@ def discover_possible_partials(grid)
         next if char != "."
         next if $dir_vec_char_map[sorted_key] == nil
 
+        sorted_key.each do |ddr, ddc|
+            rr = r + ddr
+            cc = c + ddc
+
+            $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+        end
+
         discovered += 1
         grid[r][c] = $grid_chars[$dir_vec_char_map[sorted_key]]
     end
@@ -104,30 +120,90 @@ def discover_possible_partials(grid)
         next if desired_indices.length != 2
 
         sorted_key = desired_indices.map { |val, ind| in_edges[k][ind] }.sort
+        sorted_key.each do |ddr, ddc|
+            rr = r + ddr
+            cc = c + ddc
+
+            $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+        end
 
         discovered += 1
         grid[r][c] = $grid_chars[$dir_vec_char_map[sorted_key]]
     end
 
+    # grid.each do |line|
+    #     puts line
+    # end
+    # puts 
     discovered
 end
 
 def discover_all(grid)
     while discover_possible_partials(grid) != 0
         puts "next"
-        # grid.each do |line|
-        #     puts line
-        # end
     end
 end
 
-def find_all_uncertain_sections(grid)
+def uncover_uncertain_sections(grid)
+    uncovered = 0
+
+    max_row = grid.length
+    max_col = grid[0].length
+
+    grid.each_with_index do |row, r|
+        row.each_char.each_with_index do |char, c|
+            next if char != "."
+
+            dr = $grid_drs[0]
+            dc = $grid_dcs[0]
+            dlen = dr.length
+
+            possible_vectors = []
+            for i in 0..dlen - 1
+                rr = r + dr[i]
+                cc = c + dc[i]
+
+                next if rr < 0 or rr >= max_row or cc < 0 or cc >= max_col
+
+                points_to_char = false
+                if grid[rr][cc] != "." and grid[rr][cc] != "#"
+                    gc_ind = $grid_chars.index(grid[rr][cc])
+                    vecs = (0..1).each.map { |j| Vector.new($grid_drs[gc_ind][j], $grid_dcs[gc_ind][j])}.sort 
+                    points_to_char = vecs.include?(Vector.new(dr[i] * -1, dc[i] * -1))
+                end
+                
+                if $dsu.same_set?(Vector.new(r, c), Vector.new(rr, cc)) and points_to_char
+                    possible_vectors << Vector.new(dr[i], dc[i])
+                elsif not $dsu.same_set?(Vector.new(r, c), Vector.new(rr, cc)) and grid[rr][cc] == "." # make sure it is different set but also still a partially broken node
+                    possible_vectors << Vector.new(dr[i], dc[i])
+                end
+            end
+
+            next if possible_vectors.length != 2
+
+            sorted_key = possible_vectors.sort
+            sorted_key.each do |ddr, ddc|
+                rr = r + ddr
+                cc = c + ddc
+
+                $dsu.unify(Vector.new(r, c), Vector.new(rr, cc))
+            end
+            grid[r][c] = $grid_chars[$dir_vec_char_map[sorted_key]]
+            uncovered += 1
+        end
+    end
+
+    # grid.each do |line|
+    #     puts line
+    # end
+    # puts
+    uncovered
 end
 
-def guess_section(grid, section)
-end
-
-def guess(grid, sections)
+def uncover_all(grid)
+    while uncover_uncertain_sections(grid) != 0 or discover_possible_partials(grid) != 0
+        puts "next uncover"
+    end
 end
 
 def calculate_print_time(grid)
@@ -150,3 +226,11 @@ grid.each do |line|
 end
 
 puts calculate_print_time(grid)
+
+uncover_all(grid)
+grid.each do |line|
+    puts line
+end
+
+puts calculate_print_time(grid)
+
